@@ -1,0 +1,92 @@
+import java.util.*;
+import java.math.BigInteger;
+
+public class HashiraPolynomialConstant {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("Enter test case number (1 or 2, or 0 to exit): ");
+            int choice = sc.nextInt();
+            if (choice == 0) break; // exit
+
+            String json;
+            if (choice == 1) {
+                // Test case 1
+                json = "{\n" +
+                        "  \"keys\": {\n" +
+                        "    \"n\": 4,\n" +
+                        "    \"k\": 3\n" +
+                        "  },\n" +
+                        "  \"1\": {\"base\": \"10\", \"value\": \"4\"},\n" +
+                        "  \"2\": {\"base\": \"2\", \"value\": \"111\"},\n" +
+                        "  \"3\": {\"base\": \"10\", \"value\": \"12\"},\n" +
+                        "  \"6\": {\"base\": \"4\", \"value\": \"213\"}\n" +
+                        "}";
+            } else if (choice == 2) {
+                // Test case 2
+                json = "{\n" +
+                        "  \"keys\": {\n" +
+                        "    \"n\": 10,\n" +
+                        "    \"k\": 7\n" +
+                        "  },\n" +
+                        "  \"1\": {\"base\": \"6\", \"value\": \"13444211440455345511\"},\n" +
+                        "  \"2\": {\"base\": \"15\", \"value\": \"aed7015a346d635\"},\n" +
+                        "  \"3\": {\"base\": \"15\", \"value\": \"6aeeb69631c227c\"},\n" +
+                        "  \"4\": {\"base\": \"16\", \"value\": \"e1b5e05623d881f\"},\n" +
+                        "  \"5\": {\"base\": \"8\", \"value\": \"316034514573652620673\"},\n" +
+                        "  \"6\": {\"base\": \"3\", \"value\": \"2122212201122002221120200210011020220200\"},\n" +
+                        "  \"7\": {\"base\": \"3\", \"value\": \"20120221122211000100210021102001201112121\"},\n" +
+                        "  \"8\": {\"base\": \"6\", \"value\": \"20220554335330240002224253\"},\n" +
+                        "  \"9\": {\"base\": \"12\", \"value\": \"45153788322a1255483\"},\n" +
+                        "  \"10\": {\"base\": \"7\", \"value\": \"1101613130313526312514143\"}\n" +
+                        "}";
+            } else {
+                System.out.println("Invalid choice. Try again.");
+                continue;
+            }
+
+            // === Compute constant term ===
+            int n = Integer.parseInt(getValue(json, "\"n\":", ",").trim());
+            int k = Integer.parseInt(getValue(json, "\"k\":", "}").trim());
+
+            List<BigInteger> roots = new ArrayList<>();
+            for (int i = 1; i <= n; i++) {
+                if (!json.contains("\"" + i + "\":")) continue;
+                String baseStr = getValue(json, "\"base\": \"", "\"", json.indexOf("\"" + i + "\":")).trim();
+                String valueStr = getValue(json, "\"value\": \"", "\"", json.indexOf("\"" + i + "\":")).trim();
+                int base = Integer.parseInt(baseStr);
+                BigInteger decimalValue = new BigInteger(valueStr, base);
+                roots.add(decimalValue);
+            }
+
+            Collections.sort(roots);
+            List<BigInteger> selectedRoots = roots.subList(0, k);
+
+            BigInteger constantTerm = BigInteger.ONE;
+            for (BigInteger r : selectedRoots) {
+                constantTerm = constantTerm.multiply(r);
+            }
+            if (k % 2 != 0) {
+                constantTerm = constantTerm.negate();
+            }
+
+            System.out.println("Constant term c = " + constantTerm);
+        }
+
+        sc.close();
+        System.out.println("Program exited.");
+    }
+
+    private static String getValue(String json, String start, String end) {
+        return getValue(json, start, end, 0);
+    }
+
+    private static String getValue(String json, String start, String end, int fromIndex) {
+        int startIdx = json.indexOf(start, fromIndex);
+        if (startIdx == -1) return "";
+        startIdx += start.length();
+        int endIdx = json.indexOf(end, startIdx);
+        return json.substring(startIdx, endIdx);
+    }
+}
